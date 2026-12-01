@@ -1,34 +1,16 @@
 # Pentos
 
-**Five-axis 3D printing on an Ender 3 V2.**
+Pentos is a five-axis 3D printing prototype built from an Ender 3 V2. The
+retrofit adds a heated bed that tilts and rotates, so you can print different
+sections at different angles or follow curved layers. A slicer runs in your
+browser, and you can try it without a printer.
 
-Pentos is a research prototype that adds a tilting, rotating heated bed to an
-Ender 3 V2. Its browser-based slicer lets you print different sections of a
-model at different angles or follow curved layers by moving the bed during
-extrusion.
-
-**[Try the slicer](#try-the-slicer)** · **[Build the retrofit](#build-the-retrofit)** · **[Assembly manual (PDF)](hardware/pentos-assembly-manual.pdf)**
-
-<p align="center">
-  <img src="hardware/manual/assets/pentos-paper-render.png" alt="Pentos tilting and rotating build platform installed on an Ender 3 V2" width="600">
-</p>
-
-## Two ways to print
-
-The original X, Y and Z motion is joined by **A-axis bed tilt** and **B-axis bed
-rotation**. Both printing modes use the same slicer interface and hardware.
-
-| Mode | What you define | How it prints |
-| --- | --- | --- |
-| **Multiplanar / indexed (3+2)** | Cutting planes that divide the model into sections | The bed changes orientation between sections and stays fixed while each section prints. |
-| **Nonplanar / simultaneous five-axis** | Guide surfaces that shape the layers | The bed tilts and rotates during printing so deposition follows curved layers. |
+[Try the slicer](#try-the-slicer) · [Build the retrofit](#build-the-retrofit) · [Assembly manual (PDF)](hardware/pentos-assembly-manual.pdf)
 
 ## Try the slicer
 
-You can explore the interface and load projects without connecting a printer.
-To run the slicer on your computer, install **Python 3.13 or newer** and
-**[uv](https://docs.astral.sh/uv/)**. Generating toolpaths also requires
-`prusa-slicer` on your `PATH`.
+Install **Python 3.13+** and [uv](https://docs.astral.sh/uv/). Run these commands
+in a terminal.
 
 ```bash
 git clone https://github.com/Evanston09/pentos-slicer.git
@@ -37,52 +19,89 @@ uv sync --locked
 uv run python main.py
 ```
 
-Open the URL printed in the terminal, normally **http://localhost:8080**.
+Open the address printed in your terminal, usually <http://localhost:8080>.
+You can open projects right away. To generate a toolpath, install PrusaSlicer
+and make sure the `prusa-slicer` command is on your PATH.
 
-1. Upload an STL, 3MF, OBJ or PLY model, or open a saved `.pentos` project.
-2. Choose Multiplanar or Nonplanar, then edit the cutting planes or guide surfaces.
-3. Set the machine profile and print settings, then slice.
-4. Review extrusion, travel and rotary motion in the preview before downloading G-code.
+1. Click **Upload Model/Scene** and open `samples/support_tube_90deg_edge.pentos`
+   from the slicer checkout. The elbow sample already has a cutting plane at
+   the bend. If the model is out of frame, scroll down in the 3D view to zoom out.
+2. Click **Slice**. In the preview, check the two toolpaths and the bed angle
+   graph. Turn on **Simulation** and drag the slider to see the printer move
+   through the job.
+3. Click **Download G-code** to save the toolpath. To try your own model, go
+   **Back to Setup** and upload an STL, 3MF, OBJ, or PLY file.
 
-The [slicer README](https://github.com/Evanston09/pentos-slicer#readme) covers
-installation, Docker, example projects, settings and machine calibration.
+![Pentos setup showing an elbow with an angled cutting plane and the Slice button](docs/images/pentos-slicer-setup.jpg)
+
+*Setup. The cutting plane divides the elbow into two sections.*
+
+![Pentos preview showing two colored toolpaths and a graph of the bed angle](docs/images/pentos-slicer-preview.jpg)
+
+*Preview. The change in bed angle marks the transition to the second section.*
+
+### Choose a printing mode
+
+- **Multiplanar** prints one section at a time. The bed stays fixed while each
+  section prints and repositions for the next one. Use **Add Plane** or
+  **Auto Planes** to divide your model.
+- **Nonplanar** prints curved layers shaped by guide surfaces. Try
+  `samples/flat_base_curved_top.pentos`.
+
+The slicer guide covers Docker, print settings, and machine profiles.
+[Read the slicer guide](https://github.com/Evanston09/pentos-slicer#readme)
 
 ## Build the retrofit
 
-The documented retrofit uses an **Ender 3 V2**, a **90 × 90 mm heated tile**,
-two additional NEMA 17 motors, belt drives and Hall-effect homing sensors.
-Other Ender 3 variants and clones need their mounting geometry, clearances and
-electronics checked before adapting the design.
+<img src="hardware/manual/assets/pentos-paper-render.png" alt="Pentos tilting and rotating build platform mounted on an Ender 3 V2" width="600">
 
-1. Check the parts list before ordering. The prototype’s priced hardware was
-   estimated at **$333 excluding the base printer**, before shipping and tax.
-   [Download the bill of materials (CSV)](hardware/bom.csv).
-2. Print the four plastic parts. Buy two **12 × 3 mm neodymium disc magnets**,
-   and add pauses in the slicer. Check polarity before inserting each magnet,
-   then resume printing to enclose it. [Open the hardware guide](hardware/README.md).
-3. Assemble the retrofit and mount it to the Ender 3 V2’s Y gantry.
-   [Open the illustrated assembly manual (PDF)](hardware/pentos-assembly-manual.pdf).
+The documented build uses an **Ender 3 V2**, a **90 × 90 mm heated bed**, and
+two additional motors. The paper estimated about **$333** for the priced items
+excluding the base printer, shipping, and tax.
 
-## Configure the printer
+1. Check the parts list and fit before ordering. [Bill of materials (CSV)](hardware/bom.csv) · [Full CAD assembly (STEP)](hardware/Pentos.step)
+2. Print the four plastic parts. The hardware guide includes print orientation
+   and pause projects for embedding the two homing magnets. [Hardware guide](hardware/README.md)
+3. Assemble and mount the bed. [Illustrated assembly manual (PDF)](hardware/pentos-assembly-manual.pdf)
+4. Set up Klipper and calibrate the bed center, rotation pivot, and travel
+   limits for your build. Check clearances and bed wiring through the full
+   range of motion. [Example Klipper config](klipper_configs/printer.cfg)
 
-The prototype keeps the original Ender controller for X, Y, Z and extrusion,
-adds a BTT SKR 1.4 Turbo for A/B motion and the heated tile, and runs both from
-a shared Klipper host.
+Before running generated G-code on the prototype, confirm that the slicer
+profile matches your machine and review the planned moves for clearance.
+The preview shows the planned motion. Full collision and reachability checks
+are still outside the slicer's scope.
 
-Use the prototype configuration as a starting point. Check the controller
-serial paths, pins, driver settings, homing offsets, and travel limits against
-your build. Measure the bed center and rotation pivots for the slicer’s machine
-profile so it can adjust XYZ moves as the bed tilts and rotates.
-[View the Klipper configuration](klipper_configs/printer.cfg).
+## Prototype results
 
-Before printing, review the toolpath for collisions, unreachable moves, and
-uneven layer thickness. Check alignment between sections during calibration
-and set B-axis travel limits to protect the bed wiring from twisting.
+The prototype printed three PLA samples per method for each shape. Job times
+are averages and include heating, homing, and printing.
 
-## What the prototype demonstrated
+### 90° elbow
 
-In a 90-degree elbow comparison, indexed printing used no supports,
-reduced total job time by **19.5%**, and reduced part-plus-support mass by
-**29.0%** compared with planar printing. Each condition used three samples.
-Nonplanar block prints showed fewer visible terrace boundaries in microscope
-images. Mechanical strength was not tested.
+| Measure | Planar with supports | Multiplanar |
+| --- | ---: | ---: |
+| Total job time | 49.78 min | 40.10 min |
+| Elbow mass | 2.54 g | 2.62 g |
+| Support material | 1.15 g | 0 g |
+| Total printed mass | 3.69 g | 2.62 g |
+
+Reorienting the bed at the bend let Pentos print the elbow without supports.
+That cut job time by **19.5%** and total printed mass by **29.0%**. Both tube
+diameters were closer to their design targets. The inner diameter was 0.16 mm
+undersized, compared with 0.53 mm for the supported planar print. The
+multiplanar elbow had more even extrusion lines on the underside and a small
+gap where the two sections met.
+
+### Curved-top blocks
+
+| Shape | Planar job time | Nonplanar job time | Change in part mass |
+| --- | ---: | ---: | ---: |
+| Concave top | 32.00 min | 31.62 min | +1.1% |
+| Convex top | 31.31 min | 32.08 min | +2.5% |
+
+Microscope photos showed fewer visible layer steps on both nonplanar blocks,
+along with a few spots of apparent underextrusion. The largest average
+dimensional error was in the nonplanar concave block's width, 0.38 mm over
+its target. The surface comparison was visual. Mechanical strength remains
+untested.

@@ -7,7 +7,7 @@ the printable parts, CAD assembly, bill of materials and assembly instructions.
 **[Assembly manual (PDF)](pentos-assembly-manual.pdf)** ·
 **[Bill of materials (CSV)](bom.csv)** ·
 **[Full STEP assembly](Pentos.step)** ·
-**[Pentos paper](https://github.com/Evanston09/pentos_paper)**
+**[Prototype results](../README.md#prototype-results)**
 
 ## What to print
 
@@ -58,8 +58,8 @@ See [print settings and pause verification](manual/slicing/README.md) for detail
 
 ## Bill of materials
 
-Download **[bom.csv](bom.csv)** for quantities, specifications, suppliers and
-estimated costs from the paper's [Bill of Materials table](https://github.com/Evanston09/pentos_paper/blob/main/main.tex).
+The downloadable bill of materials lists quantities, specifications, suppliers,
+and estimated costs for the prototype. **[Download bom.csv](bom.csv)**
 
 | Scope | Paper estimate (USD) |
 | --- | ---: |
